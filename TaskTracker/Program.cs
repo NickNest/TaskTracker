@@ -1,9 +1,20 @@
-﻿namespace TaskTracker;
+﻿using TaskTracker.Cli;
+using TaskTracker.Commands;
+
+namespace TaskTracker;
 
 class Program
 {
-    static void Main(string[] args)
+    static int Main(string[] args)
     {
-        Console.WriteLine("Hello, World!");
+        IReadOnlyCollection<ICommand> commands =
+        [
+            new AddCommand(),
+        ];
+        
+        var cliBuilder = new CliBuilder();
+        var rootCommand = cliBuilder.Build(commands);
+        
+        return rootCommand.Parse(args).Invoke();
     }
 }
