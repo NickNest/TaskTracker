@@ -1,8 +1,9 @@
 ﻿using System.CommandLine;
+using TaskTracker.Data;
 
 namespace TaskTracker.Commands;
 
-public class AddCommand: ICommand
+public class AddCommand(TasksDataService dataService) : ICommand
 {
     public Command Create()
     {
@@ -16,11 +17,9 @@ public class AddCommand: ICommand
         addCommand.Arguments.Add(descriptionArgument);
         addCommand.SetAction(result =>
         {
-            var taskAddService = TaskServiceFactory.GetTaskAddService();
-            
             var description = result.GetValue(descriptionArgument);
             if (description != null)
-                taskAddService.AddTask(description);
+                dataService.AddTask(description);
         });
         
         return addCommand;

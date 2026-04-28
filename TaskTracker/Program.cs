@@ -1,20 +1,24 @@
 ﻿using TaskTracker.Cli;
 using TaskTracker.Commands;
+using TaskTracker.Data;
 
 namespace TaskTracker;
 
 class Program
 {
-    static int Main(string[] args)
+    static async Task Main(string[] args)
     {
+        var dataService = new TasksDataService();
+        await dataService.LoadData();
+        
         IReadOnlyCollection<ICommand> commands =
         [
-            new AddCommand(),
+            new AddCommand(dataService),
         ];
         
         var cliBuilder = new CliBuilder();
         var rootCommand = cliBuilder.Build(commands);
         
-        return rootCommand.Parse(args).Invoke();
+        await rootCommand.Parse(args).InvokeAsync();
     }
 }
