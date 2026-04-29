@@ -24,7 +24,33 @@ class Program
         
         var cliBuilder = new CliBuilder();
         var rootCommand = cliBuilder.Build(commands);
-        
-        await rootCommand.Parse(args).InvokeAsync();
+
+        var command = string.Empty;
+
+        while (command != "exit")
+        {
+            Console.Write("Enter \"Exit\" to exit\n" +
+                          "Enter \"-h\" to help\n" +
+                          "Enter command: ");
+            command = Console.ReadLine();
+            
+            Console.WriteLine();
+            
+            if (command is null)
+            {
+                Console.WriteLine("Please enter the correct command.");
+                continue;
+            }
+            
+            command = command.ToLowerInvariant();
+            
+            if (command is "exit")
+            {
+                Console.WriteLine("Exiting... Goodbye!");
+                break;
+            }
+            
+            await rootCommand.Parse(command).InvokeAsync();
+        }
     }
 }
