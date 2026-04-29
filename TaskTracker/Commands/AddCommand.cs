@@ -3,7 +3,7 @@ using TaskTracker.Data;
 
 namespace TaskTracker.Commands;
 
-public class AddCommand(TasksDataService dataService) : ICommand
+public class AddCommand(TasksDataService dataService) : CommandBase(dataService), ICommand
 {
     public Command Create()
     {
@@ -19,7 +19,7 @@ public class AddCommand(TasksDataService dataService) : ICommand
         {
             var description = result.GetValue(descriptionArgument);
             if (description != null)
-                dataService.AddTask(description);
+                DataService.AddTask(description);
         });
         
         return addCommand;

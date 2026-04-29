@@ -6,7 +6,7 @@ namespace TaskTracker;
 
 class Program
 {
-    static async Task Main(string[] args)
+    private static async Task Main(string[] args)
     {
         var dataService = new TasksDataService();
         await dataService.LoadData();
@@ -14,6 +14,9 @@ class Program
         IReadOnlyCollection<ICommand> commands =
         [
             new AddCommand(dataService),
+            new UpdateCommand(dataService),
+            new ListCommand(dataService),
+            new DeleteCommand(dataService)
         ];
         
         var cliBuilder = new CliBuilder();

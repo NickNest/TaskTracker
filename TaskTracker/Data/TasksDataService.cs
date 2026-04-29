@@ -6,8 +6,6 @@ public class TasksDataService
 {
     private readonly IDataAccess _dataAccess = new LocalDataAccess();
     private readonly List<TaskEntity> _taskEntities = [];
-
-    public IEnumerable<TaskEntity> GetTasks() => _taskEntities;
     
     public async Task LoadData()
     {
@@ -26,7 +24,7 @@ public class TasksDataService
         {
             Id = _taskEntities.Count + 1,
             Description = taskDescription,
-            Status = Status.todo,
+            Status = Status.Todo,
             CreatedAt = DateTime.Now,
             UpdatedAt = DateTime.Now,
         };
@@ -38,6 +36,72 @@ public class TasksDataService
         SaveData();
     }
 
+    public void UpdateTask(int id, string description)
+    {
+        var taskEntity = _taskEntities.FirstOrDefault(task => task.Id == id);
+
+        if (taskEntity == null)
+        {
+            Console.WriteLine($"Task with ID {id} not found");
+        }
+        else
+        {
+            taskEntity.Description = description;
+            taskEntity.UpdatedAt = DateTime.Now;
+            SaveData();
+            Console.WriteLine($"Task with ID {id} has been updated successfully");
+        }
+    }
+
+    public void ShowList(Status filter = Status.None)
+    {
+        if (filter is Status.None)
+        {
+            foreach (var taskEntity in _taskEntities)
+            {
+                ShowTask(taskEntity);
+            }
+        }
+        else
+        {
+            foreach (var taskEntity in _taskEntities.Where(taskEntity => taskEntity.Status == filter))
+            {
+                ShowTask(taskEntity);
+            }
+        }
+    }
+
+    public void DeleteTask(int id)
+    {
+        var taskEntity = _taskEntities.FirstOrDefault(task => task.Id == id);
+        if (taskEntity == null)
+        {
+            Console.WriteLine($"Task with ID {id} not found");
+            return;
+        }
+        _taskEntities.Remove(taskEntity);
+        UpdateIds();
+        SaveData();
+        Console.WriteLine($"Task with ID {id} has been deleted successfully");
+    }
+
+    private void ShowTask(TaskEntity taskEntity)
+    {
+        Console.WriteLine($"ID: {taskEntity.Id}\n" +
+                          $"Description: {taskEntity.Description}\n" +
+                          $"Status: {taskEntity.Status}\n" +
+                          $"Created at: {taskEntity.CreatedAt}\n" +
+                          $"Updated at: {taskEntity.UpdatedAt}");
+    }
+
+    private void UpdateIds()
+    {
+        for (var i = 0; i < _taskEntities.Count; i++)
+        {
+            _taskEntities[i].Id = i + 1;
+        }
+    }
+    
     private void SaveData()
     {
         var json = TaskDataSerializer.Serialize(_taskEntities);
