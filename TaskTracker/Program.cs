@@ -1,5 +1,6 @@
 ﻿using TaskTracker.Cli;
 using TaskTracker.Commands;
+using TaskTracker.Commands.MarkCommands;
 using TaskTracker.Data;
 
 namespace TaskTracker;
@@ -16,7 +17,9 @@ class Program
             new AddCommand(dataService),
             new UpdateCommand(dataService),
             new ListCommand(dataService),
-            new DeleteCommand(dataService)
+            new DeleteCommand(dataService),
+            new MarkInProgressCommand(dataService),
+            new MarkDoneCommand(dataService)
         ];
         
         var cliBuilder = new CliBuilder();

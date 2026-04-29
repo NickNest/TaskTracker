@@ -24,7 +24,7 @@ public class TasksDataService
         {
             Id = _taskEntities.Count + 1,
             Description = taskDescription,
-            Status = Status.Todo,
+            Status = Status.Todo.ToStatusString(),
             CreatedAt = DateTime.Now,
             UpdatedAt = DateTime.Now,
         };
@@ -64,7 +64,7 @@ public class TasksDataService
         }
         else
         {
-            foreach (var taskEntity in _taskEntities.Where(taskEntity => taskEntity.Status == filter))
+            foreach (var taskEntity in _taskEntities.Where(taskEntity => taskEntity.Status.ToStatus() == filter))
             {
                 ShowTask(taskEntity);
             }
@@ -85,13 +85,28 @@ public class TasksDataService
         Console.WriteLine($"Task with ID {id} has been deleted successfully");
     }
 
+    public void MarkTask(int id, string mark)
+    {
+        var taskEntity = _taskEntities.FirstOrDefault(task => task.Id == id);
+
+        if (taskEntity == null)
+        {
+            Console.WriteLine($"Task with ID {id} not found");
+            return;
+        }
+        
+        taskEntity.Status = mark;
+        Console.WriteLine($"Task with ID {id} has been marked {mark} successfully");
+        SaveData();
+    }
+
     private void ShowTask(TaskEntity taskEntity)
     {
         Console.WriteLine($"ID: {taskEntity.Id}\n" +
                           $"Description: {taskEntity.Description}\n" +
                           $"Status: {taskEntity.Status}\n" +
                           $"Created at: {taskEntity.CreatedAt}\n" +
-                          $"Updated at: {taskEntity.UpdatedAt}");
+                          $"Updated at: {taskEntity.UpdatedAt}\n");
     }
 
     private void UpdateIds()
