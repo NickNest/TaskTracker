@@ -3,9 +3,9 @@ using TaskTracker.Commands;
 
 namespace TaskTracker.Cli;
 
-public class CliBuilder
+public static class CliBuilder
 {
-    public RootCommand Build(IEnumerable<ICommand> commands)
+    public static RootCommand Build(IEnumerable<ICommand> commands)
     {
         var root = new RootCommand("Root command");
 

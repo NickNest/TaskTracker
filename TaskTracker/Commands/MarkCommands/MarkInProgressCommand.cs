@@ -17,7 +17,7 @@ public class MarkInProgressCommand(TasksDataService dataService) : CommandBase(d
             idArgument,
         };
         
-        command.SetAction(result =>
+        command.SetAction(async result =>
         {
             var id = result.GetValue(idArgument);
             
@@ -27,7 +27,7 @@ public class MarkInProgressCommand(TasksDataService dataService) : CommandBase(d
                 return;
             }
             
-            DataService.MarkTask(id, "in-progress");
+            await DataService.MarkTaskAsync(id, "in-progress");
         });
         
         return command;

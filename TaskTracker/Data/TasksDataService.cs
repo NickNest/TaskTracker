@@ -2,54 +2,82 @@
 
 namespace TaskTracker.Data;
 
-public class TasksDataService
+public class TasksDataService(IDataAccess dataAccess)
 {
-    private readonly IDataAccess _dataAccess = new LocalDataAccess();
     private readonly List<TaskEntity> _taskEntities = [];
-    
+    private readonly SemaphoreSlim _sync = new(1, 1);
+
+    public TasksDataService() : this(new LocalDataAccess())
+    {
+    }
+
     public async Task LoadData()
     {
-        _taskEntities.Clear();
+        await _sync.WaitAsync();
+        try
+        {
+            _taskEntities.Clear();
 
-        var json = await _dataAccess.GetSavedDataAsync();
+            var json = await dataAccess.GetSavedDataAsync();
 
-        var list = TaskDataSerializer.Deserialize(json);
+            var list = TaskDataSerializer.Deserialize(json);
         
-        _taskEntities.AddRange(list);
+            _taskEntities.AddRange(list);
+        }
+        finally
+        {
+            _sync.Release();
+        }
     }
     
-    public void AddTask(string taskDescription)
+    public async Task AddTaskAsync(string taskDescription)
     {
-        var taskEntity = new TaskEntity()
+        await _sync.WaitAsync();
+        try
         {
-            Id = _taskEntities.Count + 1,
-            Description = taskDescription,
-            Status = Status.Todo.ToStatusString(),
-            CreatedAt = DateTime.Now,
-            UpdatedAt = DateTime.Now,
-        };
+            var taskEntity = new TaskEntity()
+            {
+                Id = _taskEntities.Count + 1,
+                Description = taskDescription,
+                Status = Status.Todo.ToStatusString(),
+                CreatedAt = DateTime.Now,
+                UpdatedAt = DateTime.Now,
+            };
         
-        _taskEntities.Add(taskEntity);
+            _taskEntities.Add(taskEntity);
         
-        Console.WriteLine($"Task added successfully (ID: {taskEntity.Description})");
+            Console.WriteLine($"Task added successfully (ID: {taskEntity.Description})");
         
-        SaveData();
+            await SaveDataAsync();
+        }
+        finally
+        {
+            _sync.Release();
+        }
     }
 
-    public void UpdateTask(int id, string description)
+    public async Task UpdateTaskAsync(int id, string description)
     {
-        var taskEntity = _taskEntities.FirstOrDefault(task => task.Id == id);
+        await _sync.WaitAsync();
+        try
+        {
+            var taskEntity = _taskEntities.FirstOrDefault(task => task.Id == id);
 
-        if (taskEntity == null)
-        {
-            Console.WriteLine($"Task with ID {id} not found");
+            if (taskEntity == null)
+            {
+                Console.WriteLine($"Task with ID {id} not found");
+            }
+            else
+            {
+                taskEntity.Description = description;
+                taskEntity.UpdatedAt = DateTime.Now;
+                await SaveDataAsync();
+                Console.WriteLine($"Task with ID {id} has been updated successfully");
+            }
         }
-        else
+        finally
         {
-            taskEntity.Description = description;
-            taskEntity.UpdatedAt = DateTime.Now;
-            SaveData();
-            Console.WriteLine($"Task with ID {id} has been updated successfully");
+            _sync.Release();
         }
     }
 
@@ -71,33 +99,49 @@ public class TasksDataService
         }
     }
 
-    public void DeleteTask(int id)
+    public async Task DeleteTaskAsync(int id)
     {
-        var taskEntity = _taskEntities.FirstOrDefault(task => task.Id == id);
-        if (taskEntity == null)
+        await _sync.WaitAsync();
+        try
         {
-            Console.WriteLine($"Task with ID {id} not found");
-            return;
+            var taskEntity = _taskEntities.FirstOrDefault(task => task.Id == id);
+            if (taskEntity == null)
+            {
+                Console.WriteLine($"Task with ID {id} not found");
+                return;
+            }
+            _taskEntities.Remove(taskEntity);
+            UpdateIds();
+            await SaveDataAsync();
+            Console.WriteLine($"Task with ID {id} has been deleted successfully");
         }
-        _taskEntities.Remove(taskEntity);
-        UpdateIds();
-        SaveData();
-        Console.WriteLine($"Task with ID {id} has been deleted successfully");
+        finally
+        {
+            _sync.Release();
+        }
     }
 
-    public void MarkTask(int id, string mark)
+    public async Task MarkTaskAsync(int id, string mark)
     {
-        var taskEntity = _taskEntities.FirstOrDefault(task => task.Id == id);
-
-        if (taskEntity == null)
+        await _sync.WaitAsync();
+        try
         {
-            Console.WriteLine($"Task with ID {id} not found");
-            return;
-        }
+            var taskEntity = _taskEntities.FirstOrDefault(task => task.Id == id);
+
+            if (taskEntity == null)
+            {
+                Console.WriteLine($"Task with ID {id} not found");
+                return;
+            }
         
-        taskEntity.Status = mark;
-        Console.WriteLine($"Task with ID {id} has been marked {mark} successfully");
-        SaveData();
+            taskEntity.Status = mark;
+            Console.WriteLine($"Task with ID {id} has been marked {mark} successfully");
+            await SaveDataAsync();
+        }
+        finally
+        {
+            _sync.Release();
+        }
     }
 
     private void ShowTask(TaskEntity taskEntity)
@@ -117,10 +161,10 @@ public class TasksDataService
         }
     }
     
-    private void SaveData()
+    private async Task SaveDataAsync()
     {
         var json = TaskDataSerializer.Serialize(_taskEntities);
         
-        _dataAccess.SaveDataAsync(json);
+        await dataAccess.SaveDataAsync(json);
     }
 }

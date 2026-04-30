@@ -22,8 +22,7 @@ class Program
             new MarkDoneCommand(dataService)
         ];
         
-        var cliBuilder = new CliBuilder();
-        var rootCommand = cliBuilder.Build(commands);
+        var rootCommand = CliBuilder.Build(commands);
 
         var command = string.Empty;
 

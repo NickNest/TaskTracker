@@ -18,7 +18,7 @@ public class DeleteCommand(TasksDataService dataService) : CommandBase(dataServi
             idArgument
         };
         
-        deleteCommand.SetAction(result =>
+        deleteCommand.SetAction(async result =>
         {
             var id = result.GetValue(idArgument);
             
@@ -28,7 +28,7 @@ public class DeleteCommand(TasksDataService dataService) : CommandBase(dataServi
                 return;
             }
             
-            DataService.DeleteTask(id);
+            await DataService.DeleteTaskAsync(id);
         });
         
         return deleteCommand;

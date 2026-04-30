@@ -17,7 +17,7 @@ public class MarkDoneCommand(TasksDataService dataService) : CommandBase(dataSer
             idArgument,
         };
         
-        command.SetAction(result =>
+        command.SetAction(async result =>
         {
             var id = result.GetValue(idArgument);
             
@@ -27,7 +27,7 @@ public class MarkDoneCommand(TasksDataService dataService) : CommandBase(dataSer
                 return;
             }
             
-            DataService.MarkTask(id, "done");
+            await DataService.MarkTaskAsync(id, "done");
         });
         
         return command;

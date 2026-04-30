@@ -15,11 +15,13 @@ public class AddCommand(TasksDataService dataService) : CommandBase(dataService)
         };
         
         addCommand.Arguments.Add(descriptionArgument);
-        addCommand.SetAction(result =>
+        addCommand.SetAction(async result =>
         {
             var description = result.GetValue(descriptionArgument);
             if (description != null)
-                DataService.AddTask(description);
+            {
+                await DataService.AddTaskAsync(description);
+            }
         });
         
         return addCommand;

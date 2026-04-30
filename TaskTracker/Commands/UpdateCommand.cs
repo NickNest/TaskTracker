@@ -15,14 +15,14 @@ public class UpdateCommand(TasksDataService dataService) : CommandBase(dataServi
         updateCommand.Add(idArgument);
         updateCommand.Add(descriptionArgument);
         
-        updateCommand.SetAction(result =>
+        updateCommand.SetAction(async result =>
         {
             var id = result.GetValue(idArgument);
             var description = result.GetValue(descriptionArgument);
             
             if (id <= 0 || description is null) return;
             
-            DataService.UpdateTask(id, description);
+            await DataService.UpdateTaskAsync(id, description);
         });
         
         return updateCommand;
